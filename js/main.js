@@ -139,7 +139,8 @@
     const banned = C.neverLand || [];
     const allowed = [...Array(N).keys()].filter((i) => !banned.includes(C.prizes[i]));
     const pool = allowed.length ? allowed : [...Array(N).keys()];
-    const target = pool[Math.floor(Math.random() * pool.length)];
+    const first = C.prizes.indexOf(C.firstLand);
+    const target = attempt === 1 && first >= 0 ? first : pool[Math.floor(Math.random() * pool.length)];
     const others = shuffle([...Array(N).keys()].filter((i) => i !== target));
     const cues = others.map((idx, k) => ({
       at: 0.2 + 0.62 * (k / Math.max(1, others.length - 1)),
