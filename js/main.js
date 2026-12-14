@@ -71,27 +71,6 @@
     gate.hidden = true;
   }
 
-  const soundBtn = $('#sound');
-  function syncSound() {
-    const off = Sound.isMuted();
-    soundBtn.classList.toggle('is-off', off);
-    soundBtn.setAttribute('aria-pressed', String(off));
-    soundBtn.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
-  }
-  soundBtn.addEventListener('click', () => {
-    // Первое нажатие до прокрутки — человек проверяет звук, а не выключает его
-    if (!Sound.isUnlocked() && !Sound.isMuted()) {
-      Sound.unlock();
-    } else {
-      Sound.unlock();
-      Sound.setMuted(!Sound.isMuted());
-    }
-    syncSound();
-    Sound.startMusic();
-    Sound.chime();
-  });
-  syncSound();
-
   /* --- Результат --- */
   function setResult(title, text, mode) {
     resultEl.classList.remove('is-in', 'is-suspense');

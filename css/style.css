@@ -40,7 +40,7 @@ body {
   margin: 0 auto;
   overflow-x: hidden;  /* свечение колеса не должно расширять страницу на телефоне */
   overflow-x: clip;
-  padding: clamp(66px, 8vh, 80px) 18px max(40px, env(safe-area-inset-bottom));
+  padding: clamp(36px, 6vh, 64px) 18px max(40px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -332,31 +332,6 @@ body.is-gated { overflow: hidden; }
   0%, 100% { transform: translateY(0) rotate(-4deg); }
   50% { transform: translateY(-8px) rotate(4deg); }
 }
-
-/* ---------- Sound toggle ---------- */
-
-.sound {
-  position: fixed;
-  z-index: 20;
-  top: max(14px, env(safe-area-inset-top));
-  right: 14px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .06);
-  color: var(--ivory);
-  cursor: pointer;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.sound:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
-.sound svg { width: 20px; height: 20px; }
-.sound .icon-off,
-.sound.is-off .icon-on { display: none; }
-.sound.is-off .icon-off { display: block; }
 
 /* ---------- Confetti ---------- */
 
