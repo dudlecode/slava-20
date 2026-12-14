@@ -259,6 +259,14 @@ const Wheel = (() => {
    * Крутит колесо так, чтобы под стрелкой оказался сектор target.
    * cues: [{ at: 0..1, fn }] — вызываются, когда прогресс вращения доходит до at.
    */
+  function safe(fn, ...args) {
+    try {
+      fn(...args);
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+
   function spinTo(target, { duration = 6500, turns = 7, onTick, cues = [] } = {}) {
     return new Promise((resolve) => {
       const start = rotation;
@@ -287,7 +295,7 @@ const Wheel = (() => {
         } else {
           const p = Math.min(1, (t - backDur) / duration);
           r = from + (end - from) * easeOutQuart(p);
-          while (queue.length && queue[0].at <= p) queue.shift().fn();
+          while (queue.length && queue[0].at <= p) safe(queue.shift().fn);
           done = p >= 1;
         }
         setRotation(r);
@@ -304,13 +312,13 @@ const Wheel = (() => {
           lastIdx = idx;
           if (onTick && now - lastTick > 30) {
             lastTick = now;
-            onTick(speed);
+            safe(onTick, speed);
           }
         }
 
         if (done) {
           spinning = false;
-          queue.forEach((c) => c.fn());
+          queue.forEach((c) => safe(c.fn));
           resolve(indexAt(end));
         } else {
           requestAnimationFrame(frame);

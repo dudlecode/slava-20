@@ -17,13 +17,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214-5">
+  <link rel="stylesheet" href="css/style.css?v=20261214-6">
 
-  <script src="js/config.js?v=20261214-5" defer></script>
-  <script src="js/audio.js?v=20261214-5" defer></script>
-  <script src="js/confetti.js?v=20261214-5" defer></script>
-  <script src="js/wheel.js?v=20261214-5" defer></script>
-  <script src="js/main.js?v=20261214-5" defer></script>
+  <!-- Если на странице что-то сломается, внизу появится текст ошибки (чтобы прислать скрин) -->
+  <script>
+    window.addEventListener('error', function (e) {
+      if (!e.message || e.message === 'Script error.') return;
+      var where = e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : '';
+      var show = function () {
+        var el = document.getElementById('page-error') || document.createElement('div');
+        el.id = 'page-error';
+        el.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.75);color:#ffb4c0;font:12px/1.4 system-ui,sans-serif;word-break:break-word;pointer-events:none';
+        el.textContent = 'Ошибка: ' + e.message + where;
+        document.body.appendChild(el);
+      };
+      if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+    });
+  </script>
+  <script src="js/config.js?v=20261214-6" defer></script>
+  <script src="js/audio.js?v=20261214-6" defer></script>
+  <script src="js/confetti.js?v=20261214-6" defer></script>
+  <script src="js/wheel.js?v=20261214-6" defer></script>
+  <script src="js/main.js?v=20261214-6" defer></script>
 </head>
 <body>
   <canvas id="confetti" aria-hidden="true"></canvas>

@@ -45,9 +45,22 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Wheel.refit());
   wheelEl.addEventListener('click', () => btn.click());
 
-  /* --- Звук --- */
-  Sound.init();
-  Sound.loadMusic(C.music);
+  /* --- Звук ---
+     Все вызовы звука идут через S: если звук на телефоне сломается, колесо всё равно крутится. */
+  const S = {};
+  Object.keys(Sound).forEach((k) => {
+    S[k] = (...args) => {
+      try {
+        const r = Sound[k](...args);
+        if (r && typeof r.catch === 'function') r.catch((e) => console.warn('Звук:', k, e));
+        return r;
+      } catch (e) {
+        console.warn('Звук:', k, e);
+      }
+    };
+  });
+  S.init();
+  S.loadMusic(C.music);
 
   // Первый экран «Открыть»: нажатие включает звук и фоновую музыку
   const gate = $('#gate');
@@ -57,8 +70,8 @@
     $('#gate-hint').textContent = fill(C.gate.hint);
     document.body.classList.add('is-gated');
     $('#gate-btn').addEventListener('click', () => {
-      Sound.unlock();
-      Sound.startMusic();
+      S.unlock();
+      S.startMusic();
       gate.classList.add('is-gone');
       document.body.classList.remove('is-gated');
       setTimeout(() => {
@@ -120,9 +133,24 @@
     clearTimeout(idleTimer);
     btn.disabled = true;
     btnLabel.textContent = C.spinningButton;
-    Sound.unlock();
-    Sound.startMusic();
-    Sound.stopWaltz();
+    try {
+      await play();
+    } catch (e) {
+      console.error(e);
+      window.dispatchEvent(new ErrorEvent('error', { message: String((e && e.message) || e), error: e }));
+    }
+    btnLabel.textContent = C.retryButtons[Math.min(attempt, C.retryButtons.length) - 1];
+    btn.disabled = false;
+    busy = false;
+    idleTimer = setTimeout(() => {
+      if (!busy) setState('idle');
+    }, 6000);
+  });
+
+  async function play() {
+    S.unlock();
+    S.startMusic();
+    S.stopWaltz();
     setResult('', '');
 
     // Повторная попытка: подарки «возвращаются» — вдруг повезёт?
@@ -131,7 +159,7 @@
         wheelEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
         await wait(450);
       }
-      await Wheel.restore(C.prizes, (k) => Sound.restore(k));
+      await Wheel.restore(C.prizes, (k) => S.restore(k));
       await wait(380);
     }
 
@@ -145,8 +173,12 @@
     const cues = others.map((idx, k) => ({
       at: 0.2 + 0.62 * (k / Math.max(1, others.length - 1)),
       fn: () => {
-        Wheel.setLabel(idx, C.punchline);
-        Sound.flap();
+        try {
+          Wheel.setLabel(idx, C.punchline);
+        } catch (e) {
+          console.warn(e);
+        }
+        S.flap();
         buzz(15);
       },
     }));
@@ -155,7 +187,7 @@
     await Wheel.spinTo(target, {
       duration: attempt === 1 ? 6800 : 5600,
       turns: attempt === 1 ? 7 : 6,
-      onTick: Sound.tick,
+      onTick: S.tick,
       cues,
     });
 
@@ -163,30 +195,28 @@
     setState('suspense');
     setResult('', fill(C.suspense), 'is-suspense');
     const stopFocus = Wheel.focus(target);
-    Sound.suspense();
+    S.suspense();
     await wait(1400);
     stopFocus();
 
     // Раскрытие
-    Sound.reveal();
+    S.reveal();
     const reveal = Wheel.setLabel(target, C.punchline, { big: true });
     setState('win');
-    Confetti.celebrate(reduceMotion ? 0.3 : 1, C.confettiEmoji);
+    try {
+      Confetti.celebrate(reduceMotion ? 0.3 : 1, C.confettiEmoji);
+    } catch (e) {
+      console.warn(e);
+    }
     buzz([60, 40, 160]);
     showResult(attempt);
 
     if (attempt === 1) {
-      setTimeout(() => Sound.birthday(), 2200); // только если фоновой музыки нет
+      setTimeout(() => S.birthday(), 2200); // только если фоновой музыки нет
       setTimeout(showGreeting, 2300);
     }
 
-    await reveal;
+    await Promise.race([reveal, wait(1500)]);
     await wait(500);
-    btnLabel.textContent = C.retryButtons[Math.min(attempt, C.retryButtons.length) - 1];
-    btn.disabled = false;
-    busy = false;
-    idleTimer = setTimeout(() => {
-      if (!busy) setState('idle');
-    }, 6000);
-  });
+  }
 })();
